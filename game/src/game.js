@@ -156,6 +156,13 @@ function stepCar(c, dt, isPlayer, grip = 0.94) {
     let d = c.idx - c.prevIdx;
     if (d < -LINE.pts.length / 2) d += LINE.pts.length;
     if (d > LINE.pts.length / 2) d -= LINE.pts.length;
+    // The nearest-point projection can sweep along the line faster than the
+    // car itself moves when the car cuts far across the inside of a bend
+    // (or is shoved there), which would credit progress it never drove.
+    // Cap the step at the car's own travel this frame plus a shove
+    // allowance, so progress always matches distance actually covered.
+    const maxD = Math.hypot(c.vx, c.vy) * dt / (LINE.total / LINE.pts.length) + 3.5;
+    if (d > maxD) d = maxD; else if (d < -maxD) d = -maxD;
     c.lapProg += d;
   }
   c.prevIdx = c.idx;
@@ -225,9 +232,15 @@ function finishRace(c) {
   for (let i = 0; i < 90; i++) confetti.push({ x: c.x + (Math.random() - 0.5) * 320, y: c.y - Math.random() * 160, vx: (Math.random() - 0.5) * 60, vy: 26 + Math.random() * 70, r: Math.random() * 6.28, hue: Math.floor(Math.random() * 360), life: 2.6 });
   sfx.jingle();
 }
+// Standings score: a finished car is classified by its finish time, ahead
+// of every car still racing (a finisher keeps circulating, so its raw
+// progress must not reorder it against other finishers); a car still racing
+// is scored by laps completed + progress.
+function raceScore(c) {
+  return c.finished ? 1e9 - c.finishTime : (c.lap - 1) * 1e7 + c.lapProg;
+}
 function positionOf(me) {
-  const score = c => (c.lap - 1) * 1e7 + c.lapProg;
-  return 1 + cars.filter(c => c !== me && score(c) > score(me)).length;
+  return 1 + cars.filter(c => c !== me && raceScore(c) > raceScore(me)).length;
 }
 function wrapAngle(a) { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -595,7 +608,7 @@ function drawHUD() {
 function drawTower() {
   // live position tower, bottom-right above the speed readout: every car in
   // race order with its colour chip, name and gap to the car ahead
-  const order = [...cars].sort((a, b) => totalProg(b) - totalProg(a));
+  const order = [...cars].sort((a, b) => raceScore(b) - raceScore(a));
   const rowH = 27, w = 216, h = order.length * rowH + 34;
   const x = WORLD.w - w - 26, y = WORLD.h - 150 - h;
   const avgLen = LINE.total / LINE.pts.length;
