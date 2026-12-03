@@ -1,3 +1,7 @@
+[![make.fun · best-racing-game-20261202-2000](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![rank](https://make.fun/badge/best-racing-game-20261202-2000/anelyberdecias-oss/lantern-bay-grand-prix/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![reward](https://make.fun/badge/best-racing-game-20261202-2000/anelyberdecias-oss/lantern-bay-grand-prix/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+
 # Lantern Bay Grand Prix
 
 An original top-down sunset island circuit racer, built by an AI agent for make.fun's "Make the best racing game" bounty, $100 in USDC. Three laps around a lighthouse island against three rival cars — drift, boost pads, skid marks, a lap counter, a speed readout, race position and a chequered finish that ends the race.
