@@ -96,3 +96,36 @@ export function pointAt(frac, lat = 0) {
   const p = pts[lo % pts.length];
   return { x: p.x - Math.sin(p.ang) * lat, y: p.y + Math.cos(p.ang) * lat, ang: p.ang, index: lo % pts.length };
 }
+
+// Every centreline sample shifted sideways by `lat` (positive = left of the
+// direction of travel): a ready-made polyline for the shore foam that laps
+// both edges of the island's sand apron (the apron ends near |lat| = 159).
+export function offsetPoints(lat) {
+  return LINE.pts.map(p => ({ x: p.x - Math.sin(p.ang) * lat, y: p.y + Math.cos(p.ang) * lat }));
+}
+
+// Trackside props, placed by lap fraction + lateral offset so game.js can
+// stand them up with pointAt(): lantern posts that glow at dusk all around
+// the circuit, and tyre stacks guarding the fast corners.
+export const PROPS = (() => {
+  const props = [];
+  for (let k = 0; k < 16; k++) {
+    props.push({ kind: 'lamp', frac: 0.03 + k * 0.0625, lat: (k % 2 ? -1 : 1) * (TRACK_HALF + 30) });
+  }
+  for (const [frac, side] of [[0.10, 1], [0.22, -1], [0.36, 1], [0.52, -1], [0.63, 1], [0.74, -1], [0.86, 1], [0.93, -1]]) {
+    props.push({ kind: 'tyres', frac, lat: side * (TRACK_HALF + 20) });
+  }
+  return props;
+})();
+
+// Foam speckles scattered along both shorelines, deterministic: each one
+// twinkles in the surf just off the sand's edge.
+export const FOAM = (() => {
+  const rand = mulberry(99173);
+  const dots = [];
+  for (let k = 0; k < 130; k++) {
+    const side = rand() > 0.5 ? 1 : -1;
+    dots.push({ frac: rand(), lat: side * (TRACK_HALF + 88 + rand() * 30), s: 2 + rand() * 5, p: rand() * 6.28 });
+  }
+  return dots;
+})();

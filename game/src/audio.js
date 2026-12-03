@@ -42,5 +42,25 @@ export class SoundFX {
   }
   boost() { this.beep(220, 0.28, 'sawtooth', 0.05); this.beep(440, 0.28, 'sawtooth', 0.04, 0.05); }
   jingle() { [523, 659, 784, 1046].forEach((f, i) => this.beep(f, 0.22, 'triangle', 0.07, i * 0.13)); }
+  go() { this.beep(880, 0.34, 'square', 0.07); this.beep(1320, 0.34, 'triangle', 0.05, 0.02); }
+  // Tyre-scrub noise while the player drifts: a looped noise buffer through
+  // a band-pass, faded in and out by setSkid(). Built lazily on first use.
+  setSkid(on) {
+    if (!this.ctx) return;
+    if (!this.skidGain) {
+      const len = Math.floor(this.ctx.sampleRate * 0.5);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 840; bp.Q.value = 0.7;
+      this.skidGain = this.ctx.createGain(); this.skidGain.gain.value = 0;
+      src.connect(bp); bp.connect(this.skidGain); this.skidGain.connect(this.ctx.destination);
+      src.start();
+    }
+    this.skidGain.gain.setTargetAtTime(on && !this.muted ? 0.032 : 0, this.ctx.currentTime, 0.05);
+  }
   toggleMute() { this.muted = !this.muted; return this.muted; }
 }
